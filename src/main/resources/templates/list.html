@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Danh sách vật phẩm</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
+          integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+</head>
+<body>
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Danh sách vật phẩm</h2>
+        <a th:href="@{/game-items/add}" class="btn btn-success">Thêm vật phẩm mới</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/game-items}" method="get" class="form-row align-items-end">
+                <div class="form-group col-md-4">
+                    <label for="keyword">Tên vật phẩm</label>
+                    <input id="keyword" type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Tìm theo tên...">
+                </div>
+
+                <div class="form-group col-md-4">
+                    <label for="rarityId">Độ hiếm</label>
+                    <select id="rarityId" name="rarityId" class="form-control">
+                        <option value="">-- Tất cả độ hiếm --</option>
+                        <option th:each="r : ${rarities}"
+                                th:value="${r.id}"
+                                th:text="${r.name}"
+                                th:selected="${r.id == rarityId}"></option>
+                    </select>
+                </div>
+
+                <input type="hidden" name="size" th:value="${size}">
+
+                <div class="form-group col-md-2">
+                    <button type="submit" class="btn btn-primary btn-block">Tìm kiếm</button>
+                </div>
+                <div class="form-group col-md-2">
+                    <a th:href="@{/game-items}" class="btn btn-secondary btn-block">Làm mới</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="thead-dark">
+        <tr>
+            <th>STT</th>
+            <th>Ảnh</th>
+            <th>Tên</th>
+            <th>Game</th>
+            <th>Độ hiếm</th>
+            <th>Giá</th>
+            <th>Ngày rớt</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="item, loop : ${gameitems}">
+            <td th:text="${currentPage * size + loop.count}"></td>
+            <td>
+                <img th:if="${item.itemImage}" th:src="${item.itemImage}" alt="Ảnh vật phẩm" style="width: 50px; height: 50px; object-fit: cover; border-radius: 50%;">
+            </td>
+            <td th:text="${item.itemName}"></td>
+            <td th:text="${item.gameTitle}"></td>
+            <td th:text="${item.rarity != null ? item.rarity.name : ''}"></td>
+            <td th:text="${item.marketPrice}"></td>
+            <td th:text="${#temporals.format(item.dropDate, 'dd/MM/yyyy')}"></td>
+            <td>
+                <span th:if="${item.isTradeable}" class="badge badge-success">Cho phép giao dịch</span>
+                <span th:unless="${item.isTradeable}" class="badge badge-danger">Không giao dịch</span>
+            </td>
+            <td>
+                <a th:href="@{/game-items/edit/{id}(id=${item.id})}" class="btn btn-sm btn-primary">Sửa</a>
+                <a th:href="@{/game-items/delete/{id}(id=${item.id})}" class="btn btn-sm btn-danger"
+                   onclick="return confirm('Bạn có chắc chắn muốn xóa vật phẩm này?')">Xóa</a>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(gameitems)}">
+            <td colspan="9" class="text-center">Không tìm thấy vật phẩm nào</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav aria-label="Page navigation" th:if="${totalPages > 0}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/game-items(page=${currentPage - 1}, size=${size}, keyword=${keyword}, rarityId=${rarityId})}">&laquo;</a>
+            </li>
+
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}" th:classappend="${currentPage == i} ? 'active'">
+                <a class="page-link"
+                   th:href="@{/game-items(page=${i}, size=${size}, keyword=${keyword}, rarityId=${rarityId})}"
+                   th:text="${i + 1}"></a>
+            </li>
+
+            <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                <a class="page-link"
+                   th:href="@{/game-items(page=${currentPage + 1}, size=${size}, keyword=${keyword}, rarityId=${rarityId})}">&raquo;</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+        integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+        crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
+        integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+        crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"
+        integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
+        crossorigin="anonymous"></script>
+</body>
+</html>
